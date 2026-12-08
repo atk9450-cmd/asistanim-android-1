@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="color-scheme" content="dark">
+<title>Asistanım · Kübra</title>
+<style>
+:root {
+  --bg: #0b1220;
+  --panel: #121d30;
+  --panel2: #18263d;
+  --line: #263750;
+  --muted: #9aabc2;
+  --text: #f4f7fb;
+  --gold: #d7b46a;
+  --gold-dim: #b8954a;
+  --blue: #79a9ff;
+  --green: #61d6ae;
+  --red: #ff8e8e;
+  --orange: #f0a060;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --shadow: 0 12px 32px rgba(0,0,0,.35);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: radial-gradient(ellipse 120% 80% at 80% -20%, #1e3355 0%, transparent 45%),
+              radial-gradient(ellipse 80% 50% at 10% 100%, #152238 0%, transparent 40%),
+              var(--bg);
+  color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+input, select, textarea {
+  width: 100%;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+textarea { min-height: 90px; resize: vertical; }
+label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; letter-spacing: .3px; }
+
+/* Layout */
+.app { max-width: 920px; margin: 0 auto; padding: 16px 16px calc(88px + var(--safe-bottom)); min-height: 100%; }
+.view { display: none; animation: fadeIn .25s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Header */
+.top { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 20px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 44px; height: 44px; border-radius: 14px;
+  background: linear-gradient(145deg, #f1d38d, #9b7435);
+  display: grid; place-items: center;
+  color: #172033; font-size: 20px; font-weight: 900;
+  box-shadow: 0 6px 20px rgba(215,180,106,.35);
+}
+.eyebrow { font-size: 10px; letter-spacing: 1.8px; color: var(--gold); font-weight: 800; }
+.brand h1 { font-size: 20px; font-weight: 700; margin-top: 1px; }
+.date { font-size: 12px; color: var(--muted); text-align: right; line-height: 1.4; }
+
+/* Hero */
+.hero {
+  padding: 22px;
+  border: 1px solid #34445b;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(125deg, #1a2a43 0%, #111b2d 70%);
+  box-shadow: var(--shadow);
+  margin-bottom: 8px;
+}
+.hero small { color: var(--gold); letter-spacing: 1.2px; font-weight: 700; font-size: 11px; }
+.hero h2 { font-size: 24px; line-height: 1.25; margin: 10px 0 8px; font-weight: 700; }
+.hero p { color: #b6c4d7; margin-bottom: 16px; font-size: 14px; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  border-radius: 12px; padding: 11px 16px;
+  background: var(--gold); color: #1b2432; font-weight: 700;
+  transition: transform .15s, opacity .15s, background .15s;
+}
+.btn:active { transform: scale(.97); }
+.btn.secondary { background: #263750; color: #e7edf6; border: 1px solid #3b506c; }
+.btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.btn.danger { background: #3d2228; color: var(--red); border: 1px solid #5c3038; }
+.btn.small { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+.btn:disabled { opacity: .45; pointer-events: none; }
+
+/* Sections */
+.section-head { display: flex; justify-content: space-between; align-items: center; margin: 24px 2px 12px; }
+.section-head h3 { font-size: 16px; font-weight: 700; }
+.muted { color: var(--muted); font-size: 12px; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 4px; }
+.stat {
+  background: linear-gradient(145deg, #17253a, #111c2e);
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px; text-align: center;
+}
+.stat label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.stat strong { font-size: 18px; font-weight: 800; display: block; }
+
+/* Grid & cards */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
+@media (min-width: 640px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+  .hero { padding: 28px; }
+  .hero h2 { font-size: 28px; }
+}
+.tile, .card {
+  background: linear-gradient(145deg, #17253a, #111c2e);
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 15px;
+}
+.tile {
+  min-height: 112px; display: flex; flex-direction: column; justify-content: space-between;
+  transition: border-color .2s, transform .15s; cursor: pointer;
+}
+.tile:active { transform: scale(.98); }
+.tile:hover { border-color: #3a5578; }
+.tile .icon { font-size: 22px; margin-bottom: 6px; }
+.tile b { font-size: 14px; font-weight: 700; }
+.tile small { color: var(--muted); font-size: 11px; margin-top: 4px; display: block; }
+
+/* Lists */
+.item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid rgba(38,55,80,.6);
+}
+.item:last-child { border-bottom: none; }
+.item b { font-size: 14px; display: block; }
+.item small { color: var(--muted); font-size: 12px; }
+.item .actions { display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
+.pill {
+  font-size: 10px; font-weight: 700; letter-spacing: .6px;
+  padding: 4px 8px; border-radius: 999px;
+  background: rgba(215,180,106,.15); color: var(--gold);
+}
+.pill.green { background: rgba(97,214,174,.15); color: var(--green); }
+.pill.red { background: rgba(255,142,142,.15); color: var(--red); }
+.empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 14px; }
+
+/* Forms */
+.form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.field { }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+/* Chat */
+.chat-box {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px; min-height: 220px; max-height: 360px;
+  overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+}
+.msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.4; }
+.msg.user { align-self: flex-end; background: #2a4060; border-bottom-right-radius: 4px; }
+.msg.bot { align-self: flex-start; background: #1a283c; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.msg .meta { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.chat-input-row { display: flex; gap: 8px; margin-top: 12px; }
+.chat-input-row input { flex: 1; }
+
+/* Module header */
+.mod-head {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+}
+.mod-head .back {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--panel2); border: 1px solid var(--line);
+  display: grid; place-items: center; font-size: 18px; color: var(--muted);
+}
+.mod-head h2 { font-size: 18px; font-weight: 700; flex: 1; }
+
+/* Bottom nav */
+.nav {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: rgba(12,18,30,.92); backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line);
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 8px 8px calc(8px + var(--safe-bottom));
+  z-index: 50;
+}
+.nav button {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 4px; color: var(--muted); font-size: 10px; font-weight: 600;
+  border-radius: 10px; transition: color .2s;
+}
+.nav button.active { color: var(--gold); }
+.nav button span { font-size: 18px; }
+
+/* Toast */
+.toast {
+  position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-20px);
+  background: #1e2f48; color: var(--text); border: 1px solid #3a5578;
+  padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 600;
+  box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .25s; z-index: 100; max-width: 90%;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(5,10,20,.75); backdrop-filter: blur(6px);
+  display: none; align-items: flex-end; justify-content: center; z-index: 80;
+  padding: 16px; padding-bottom: calc(16px + var(--safe-bottom));
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 20px 20px 16px 16px; width: 100%; max-width: 480px;
+  max-height: 85vh; overflow-y: auto; padding: 20px;
+  animation: slideUp .28s ease;
+}
+@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal h3 { font-size: 17px; margin-bottom: 14px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+
+/* Exercise / teacher */
+.exercise-card {
+  background: var(--panel2); border: 1px solid var(--line);
+  border-radius: 14px; padding: 16px; margin-top: 12px; text-align: center;
+}
+.exercise-card .q { font-size: 22px; font-weight: 700; margin: 12px 0; letter-spacing: 1px; }
+.exercise-opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.exercise-opts button { min-width: 64px; }
+
+/* Misc */
+.divider { height: 1px; background: var(--line); margin: 16px 0; }
+.badge {
+  display: inline-block; font-size: 11px; padding: 3px 8px;
+  border-radius: 6px; background: rgba(121,169,255,.12); color: var(--blue); font-weight: 600;
+}
+.progress-bar {
+  height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 8px;
+}
+.progress-bar span { display: block; height: 100%; background: var(--gold); border-radius: 99px; transition: width .4s; }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<main class="app">
+  <!-- HOME -->
+  <section id="home" class="view active">
+    <header class="top">
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div class="eyebrow">PREMIUM PERSONAL</div>
+          <h1 id="brandTitle">Asistanım · Kübra</h1>
+        </div>
+      </div>
+      <div class="date" id="today"></div>
+    </header>
+
+    <div class="hero">
+      <small>GÜNÜN KONTROLÜ SENDE</small>
+      <h2 id="heroGreeting">Merhaba,<br>bugün sana nasıl yardımcı olayım?</h2>
+      <p>Kişisel hayatın, ailen ve işlerin tek merkezde.</p>
+      <div class="hero-actions">
+        <button class="btn" onclick="startVoice()">🎙 Sesli komut</button>
+        <button class="btn secondary" onclick="openModule('calendar')">＋ Hatırlatıcı</button>
+        <button class="btn secondary" onclick="openModule('ai')">💬 Kübra</button>
+      </div>
+    </div>
+
+    <div class="section-head"><h3>Genel bakış</h3><span class="muted">Bu cihazdaki kayıtlar</span></div>
+    <div class="stats">
+      <div class="stat"><label>Bekleyen</label><strong id="taskCount">0</strong></div>
+      <div class="stat"><label>Bu ay gelir</label><strong id="income">₺0</strong></div>
+      <div class="stat"><label>Yakıt</label><strong id="fuelCount">0</strong></div>
+    </div>
+
+    <div class="section-head"><h3>Yaklaşan işler</h3><span class="muted" id="homeTasksLabel">Son 3</span></div>
+    <div class="card" id="homeTasks"><div class="empty">Bekleyen hatırlatma yok.</div></div>
+
+    <div class="section-head"><h3>Çalışma alanların</h3><span class="muted">9 modül</span></div>
+    <div class="grid" id="moduleGrid"></div>
+  </section>
+
+  <!-- MODULE VIEW -->
+  <section id="module" class="view">
+    <div class="mod-head">
+      <button class="back" onclick="goHome()" aria-label="Geri">←</button>
+      <h2 id="moduleTitle">Modül</h2>
+    </div>
+    <div id="moduleBody"></div>
+  </section>
+</main>
+
+<nav class="nav">
+  <button id="navHome" class="active" onclick="goHome()"><span>🏠</span>Ana</button>
+  <button onclick="openModule('ai')"><span>💬</span>Kübra</button>
+  <button onclick="openModule('calendar')"><span>📅</span>Takvim</button>
+  <button onclick="openModule('finance')"><span>💰</span>Finans</button>
+  <button onclick="openModule('settings')"><span>⚙️</span>Ayarlar</button>
+</nav>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3 id="editModalTitle">Kaydı düzenle</h3>
+    <div id="editModalBody"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal()">İptal</button>
+      <button class="btn" id="editModalSave" onclick="saveModalEdit()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Asistanım v2.0 – Clean, professional personal assistant
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const DATA_KEY = 'asistanim_data_v2';
+const SETTINGS_KEY = 'asistanim_settings_v2';
+
+const DEFAULT_DATA = {
+  tasks: [], finance: [], fuel: [], notes: [], files: [], homework: [], company: [],
+  homeworkSolutions: [],
+  smartHome: {
+    lights: { salon: false, mutfak: false, yatak: false, cocuk: true },
+    climate: { on: false, temp: 24, mode: 'sogutma' },
+    plugs: { tv: false, bilgisayar: true, sarj: false },
+    door: { locked: true },
+    scenes: { goodNight: false, movie: false, away: false }
+  }
+};
+const DEFAULT_SETTINGS = {
+  assistantName: 'Kübra',
+  userName: 'Murat',
+  childName: 'Doğukan',
+  grade: '2. sınıf',
+  rate: 0.85,
+  voiceName: '',
+  vehicle: 'Hyundai ix35',
+  companyName: 'Atik Tel'
+};
+
+let data = loadJSON(DATA_KEY, DEFAULT_DATA);
+let settings = loadJSON(SETTINGS_KEY, DEFAULT_SETTINGS);
+// migrate old keys if present
+migrateIfNeeded();
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return structuredClone(fallback);
+    return { ...fallback, ...JSON.parse(raw) };
+  } catch { return structuredClone(fallback); }
+}
+function saveData() {
+  localStorage.setItem(DATA_KEY, JSON.stringify(data));
+  refreshHome();
+}
+function saveSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  applyBranding();
+}
+function migrateIfNeeded() {
+  try {
+    const old = localStorage.getItem('asistanim_data_v1');
+    if (old && !localStorage.getItem(DATA_KEY)) {
+      const o = JSON.parse(old);
+      data = { ...DEFAULT_DATA, ...o };
+      saveData();
+    }
+    const oldS = localStorage.getItem('asistanim_settings_v1');
+    if (oldS && !localStorage.getItem(SETTINGS_KEY)) {
+      const o = JSON.parse(oldS);
+      settings = { ...DEFAULT_SETTINGS, ...o };
+      saveSettings();
+    }
+  } catch {}
+}
+
+function money(n) {
+  return Number(n || 0).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ---------- Branding & Home ---------- */
+function applyBranding() {
+  const name = settings.assistantName || 'Kübra';
+  $('brandTitle').textContent = `Asistanım · ${name}`;
+  document.title = `Asistanım · ${name}`;
+  const user = settings.userName || '';
+  $('heroGreeting').innerHTML = user
+    ? `Merhaba ${esc(user)},<br>${esc(name)} bugün sana nasıl yardımcı olsun?`
+    : `Merhaba,<br>bugün sana nasıl yardımcı olayım?`;
+}
+
+function refreshHome() {
+  const pending = (data.tasks || []).filter(x => !x.done);
+  $('taskCount').textContent = pending.length;
+  const thisMonth = new Date().getMonth();
+  const income = (data.finance || [])
+    .filter(x => x.type === 'Gelir' && new Date(x.date).getMonth() === thisMonth)
+    .reduce((a, x) => a + Number(x.amount || 0), 0);
+  $('income').textContent = money(income);
+  $('fuelCount').textContent = (data.fuel || []).length;
+
+  const list = pending.slice(0, 3);
+  $('homeTasks').innerHTML = list.length
+    ? list.map(x => `
+        <div class="item">
+          <div style="flex:1;min-width:0">
+            <b>${esc(x.title)}</b>
+            <small>${esc(x.date || 'Tarih yok')}${x.time ? ' · ' + esc(x.time) : ''}</small>
+          </div>
+          <span class="pill">BEKLİYOR</span>
+        </div>`).join('')
+    : '<div class="empty">Bekleyen hatırlatma yok.</div>';
+}
+
+const MODULES = [
+  { id: 'ai', icon: '🤖', title: 'Kübra', desc: 'Yapay zekâ asistanı' },
+  { id: 'finance', icon: '💰', title: 'Finans', desc: 'Gelir & gider' },
+  { id: 'family', icon: '👨‍👩‍👧', title: 'Aile & okul', desc: 'Notlar ve aile' },
+  { id: 'homework', icon: '📚', title: 'Ödevler', desc: 'Çocuk ödev listesi' },
+  { id: 'teacher', icon: '✏️', title: 'Öğretmen', desc: 'Alıştırma + ödev çözücü' },
+  { id: 'vehicle', icon: '🚗', title: 'Araç', desc: 'Yakıt takibi' },
+  { id: 'calendar', icon: '📅', title: 'Takvim', desc: 'Hatırlatıcılar' },
+  { id: 'company', icon: '🏢', title: 'Şirket', desc: 'İş notları' },
+  { id: 'homeauto', icon: '🏠', title: 'Akıllı ev', desc: 'Işık, klima, priz, kilit' },
+  { id: 'files', icon: '📁', title: 'Dosyalar', desc: 'Belge listesi' },
+  { id: 'settings', icon: '⚙️', title: 'Ayarlar', desc: 'Tercihler & veri' }
+];
+
+function renderModuleGrid() {
+  $('moduleGrid').innerHTML = MODULES.map(m => `
+    <div class="tile" onclick="openModule('${m.id}')">
+      <div class="icon">${m.icon}</div>
+      <div><b>${m.title}</b><small>${m.desc}</small></div>
+    </div>`).join('');
+}
+
+/* ---------- Navigation ---------- */
+function goHome() {
+  $('module').classList.remove('active');
+  $('home').classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  $('navHome').classList.add('active');
+  refreshHome();
+}
+function openModule(m) {
+  $('home').classList.remove('active');
+  $('module').classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  const titles = {
+    ai: `${settings.assistantName || 'Kübra'} · Asistan`,
+    finance: 'Finans yönetimi',
+    family: 'Aile & okul notları',
+    homework: 'Çocuk ödevleri',
+    teacher: 'Çocuk öğretmeni',
+    vehicle: `Araç · ${settings.vehicle || 'Araç'}`,
+    calendar: 'Takvim & hatırlatıcı',
+    company: `Şirket · ${settings.companyName || 'İş'}`,
+    homeauto: 'Akıllı ev',
+    files: 'Dosya & belge',
+    settings: 'Ayarlar'
+  };
+  $('moduleTitle').textContent = titles[m] || m;
+  renderModule(m);
+}
+
+/* ---------- TTS ---------- */
+function speak(text) {
+  if (!text) return;
+  const rate = Number(settings.rate) || 0.85;
+  const voice = settings.voiceName || '';
+  if (window.AndroidTTS && typeof AndroidTTS.speak === 'function') {
+    AndroidTTS.speak(String(text), voice, rate);
+  } else if (window.speechSynthesis) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'tr-TR';
+    u.rate = rate;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+}
+function stopSpeak() {
+  if (window.AndroidTTS && AndroidTTS.stop) AndroidTTS.stop();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+
+/* ---------- Voice input ---------- */
+let recognizing = false;
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    toast('Sesli komut bu cihazda desteklenmiyor');
+    openModule('ai');
+    return;
+  }
+  if (recognizing) return;
+  const rec = new SR();
+  rec.lang = 'tr-TR';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  recognizing = true;
+  toast('Dinliyorum…');
+  rec.onresult = e => {
+    recognizing = false;
+    const text = e.results[0][0].transcript;
+    handleVoiceCommand(text);
+  };
+  rec.onerror = () => { recognizing = false; toast('Ses algılanamadı'); };
+  rec.onend = () => { recognizing = false; };
+  try { rec.start(); } catch { recognizing = false; toast('Mikrofon başlatılamadı'); }
+}
+
+function handleVoiceCommand(text) {
+  const t = (text || '').toLowerCase().trim();
+  toast('Komut: ' + text);
+  if (/hatırlat|görev|takvim|toplantı/.test(t)) { openModule('calendar'); return; }
+  if (/finans|gider|gelir|para|harcama/.test(t)) { openModule('finance'); return; }
+  if (/ödev|homework/.test(t)) { openModule('homework'); return; }
+  if (/yakıt|benzin|araç|araba/.test(t)) { openModule('vehicle'); return; }
+  if (/ayar/.test(t)) { openModule('settings'); return; }
+  if (/ışık|klima|priz|kapı|akıllı ev|ev kontrol/.test(t)) { openModule('homeauto'); return; }
+  if (/ödev çöz|çözücü|soru çöz/.test(t)) { openModule('teacher'); setTimeout(()=>showSolverPanel(), 200); return; }
+  // default → AI chat
+  openModule('ai');
+  setTimeout(() => {
+    const input = $('aiInput');
+    if (input) { input.value = text; sendAi(); }
+  }, 300);
+}
+
+/* ---------- Module renderers ---------- */
+function renderModule(m) {
+  const body = $('moduleBody');
+  const map = {
+    ai: renderAi,
+    finance: renderFinance,
+    family: renderFamily,
+    homework: renderHomework,
+    teacher: renderTeacher,
+    vehicle: renderVehicle,
+    calendar: renderCalendar,
+    company: renderCompany,
+    homeauto: renderHomeAuto,
+    files: renderFiles,
+    settings: renderSettings
+  };
+  (map[m] || (() => { body.innerHTML = '<div class="empty">Modül bulunamadı</div>'; }))(body);
+}
+
+/* ---- AI ---- */
+const AI_REPLIES = [
+  { keys: [/merhaba|selam|hey/], reply: () => `Merhaba ${settings.userName || ''}! Ben ${settings.assistantName || 'Kübra'}. Bugün sana nasıl yardımcı olabilirim?` },
+  { keys: [/hava|hava durumu/], reply: () => 'Bu sürümde canlı hava servisi bağlı değil. Cihazındaki hava uygulamasına bakabilirsin.' },
+  { keys: [/saat|tarih/], reply: () => `Şu an: ${new Date().toLocaleString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}` },
+  { keys: [/teşekkür|sağol|eyvallah/], reply: () => 'Rica ederim! Başka bir şey olursa buradayım.' },
+  { keys: [/ödev|çocuk|doğukan/], reply: () => `${settings.childName || 'Çocuğun'} için Ödevler veya Öğretmen modülüne bakabilirsin.` },
+  { keys: [/yakıt|benzin/], reply: () => 'Araç modülünden yakıt kaydı ekleyebilir, ortalama tüketimi görebilirsin.' },
+  { keys: [/para|finans|bütçe/], reply: () => 'Finans modülünde gelir ve giderlerini kaydedebilirsin. Bu ayki geliri ana ekranda da özetliyorum.' }
+];
+function aiReply(msg) {
+  const lower = (msg || '').toLowerCase();
+  for (const r of AI_REPLIES) {
+    if (r.keys.some(k => k.test(lower))) return r.reply();
+  }
+  return `Anladım: “${msg}”. Bu yerel sürümde henüz bulut AI bağlantısı yok. Takvim, finans, ödev veya araç modüllerini kullanabilirsin; ya da ayarlardan yedek alabilirsin.`;
+}
+
+function renderAi(el) {
+  el.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div><b>${esc(settings.assistantName || 'Kübra')}</b> <span class="badge">Yerel</span></div>
+        <button class="btn secondary small" onclick="clearChat()">Temizle</button>
+      </div>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="chat-input-row">
+        <input id="aiInput" placeholder="Bir şey sor…" onkeydown="if(event.key==='Enter')sendAi()">
+        <button class="btn" onclick="sendAi()">Gönder</button>
+        <button class="btn secondary" onclick="startVoice()" title="Sesli">🎙</button>
+      </div>
+      <p class="muted" style="margin-top:10px">Yerel kural tabanlı yanıtlar. Gerçek AI için güvenli sunucu/API gerekir.</p>
+    </div>`;
+  loadChat();
+}
+function loadChat() {
+  const box = $('chatBox');
+  if (!box) return;
+  const history = JSON.parse(sessionStorage.getItem('ai_chat') || '[]');
+  box.innerHTML = history.map(m =>
+    `<div class="msg ${m.role}"><div>${esc(m.text)}</div><div class="meta">${m.role === 'user' ? 'Sen' : (settings.assistantName || 'Kübra')}</div></div>`
+  ).join('') || `<div class="empty">Merhaba! Bana bir şey sorabilirsin.</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+function appendChat(role, text) {
+  const history = JSON.parse(sessionStorage.getItem('ai_chat') || '[]');
+  history.push({ role, text });
+  if (history.length > 40) history.splice(0, history.length - 40);
+  sessionStorage.setItem('ai_chat', JSON.stringify(history));
+  loadChat();
+}
+function sendAi() {
+  const input = $('aiInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  appendChat('user', text);
+  const reply = aiReply(text);
+  setTimeout(() => {
+    appendChat('bot', reply);
+    speak(reply);
+  }, 350);
+}
+function clearChat() {
+  sessionStorage.removeItem('ai_chat');
+  loadChat();
+  toast('Sohbet temizlendi');
+}
+
+/* ---- Calendar ---- */
+function renderCalendar(el) {
+  el.innerHTML = `
+    <div class="card">
+      <b>Yeni hatırlatıcı</b>
+      <div class="form">
+        <div class="field"><label>Görev</label><input id="taskTitle" placeholder="Örn. Okul toplantısı"></div>
+        <div class="row">
+          <div class="field"><label>Tarih</label><input type="date" id="taskDate" value="${todayISO()}"></div>
+          <div class="field"><label>Saat</label><input type="time" id="taskTime" value="09:00"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" onclick="addTask()">Ekle</button>
+        </div>
+      </div>
+    </div>
+    <div class="section-head"><h3>Kayıtlı hatırlatıcılar</h3></div>
+    <div class="card" id="taskList"></div>`;
+  renderTaskList();
+}
+function addTask() {
+  const title = $('taskTitle')?.value.trim();
+  if (!title) { toast('Görev başlığı gerekli'); return; }
+  data.tasks.unshift({
+    id: uid(), title,
+    date: $('taskDate')?.value || todayISO(),
+    time: $('taskTime')?.value || '',
+    done: false, created: Date.now()
+  });
+  saveData();
+  renderTaskList();
+  $('taskTitle').value = '';
+  toast('Hatırlatıcı eklendi');
+}
+function renderTaskList() {
+  const el = $('taskList');
+  if (!el) return;
+  const list = data.tasks || [];
+  el.innerHTML = list.length ? list.map((x, i) => `
+    <div class="item">
+      <div style="flex:1;min-width:0">
+        <b style="${x.done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(x.title)}</b>
+        <small>${esc(x.date || '')}${x.time ? ' · ' + esc(x.time) : ''}</small>
+      </div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="toggleTask(${i})">${x.done ? 'Geri al' : 'Tamam'}</button>
+        <button class="btn secondary small" onclick="openEdit('tasks',${i})">Düzenle</button>
+        <button class="btn danger small" onclick="deleteItem('tasks',${i})">Sil</button>
+      </div>
+    </div>`).join('') : '<div class="empty">Henüz hatırlatıcı yok.</div>';
+}
+function toggleTask(i) {
+  data.tasks[i].done = !data.tasks[i].done;
+  saveData();
+  renderTaskList();
+}
+
+/* ---- Finance ---- */
+function renderFinance(el) {
+  const totalIn = (data.finance || []).filter(x => x.type === 'Gelir').reduce((a, x) => a + Number(x.amount || 0), 0);
+  const totalOut = (data.finance || []).filter(x => x.type === 'Gider').reduce((a, x) => a + Number(x.amount || 0), 0);
+  el.innerHTML = `
+    <div class="stats" style="margin-bottom:14px">
+      <div class="stat"><label>Toplam gelir</label><strong style="color:var(--green)">${money(totalIn)}</strong></div>
+      <div class="stat"><label>Toplam gider</label><strong style="color:var(--red)">${money(totalOut)}</strong></div>
+      <div class="stat"><label>Net</label><strong>${money(totalIn - totalOut)}</strong></div>
+    </div>
+    <div class="card">
+      <b>Yeni kayıt</b>
+      <div class="form">
+        <div class="row">
+          <div class="field"><label>Tür</label>
+            <select id="finType"><option>Gelir</option><option>Gider</option></select>
+          </div>
+          <div class="field"><label>Tutar (₺)</label><input type="number" id="finAmount" placeholder="0" min="0" step="1"></div>
+        </div>
+        <div class="field"><label>Açıklama</label><input id="finDesc" placeholder="Örn. Maaş, market"></div>
+        <div class="field"><label>Tarih</label><input type="date" id="finDate" value="${todayISO()}"></div>
+        <div class="form-actions"><button class="btn" onclick="addFinance()">Kaydet</button></div>
+      </div>
+    </div>
+    <div class="section-head"><h3>Kayıtlar</h3></div>
+    <div class="card" id="finList"></div>`;
+  renderFinList();
+}
+function addFinance() {
+  const amount = Number($('finAmount')?.value);
+  if (!amount || amount <= 0) { toast('Geçerli tutar gir'); return; }
+  data.finance.unshift({
+    id: uid(),
+    type: $('finType')?.value || 'Gider',
+    amount,
+    desc: $('finDesc')?.value.trim() || '',
+    date: $('finDate')?.value || todayISO()
+  });
+  saveData();
+  renderModule('finance');
+  toast('Finans kaydı eklendi');
+}
+function renderFinList() {
+  const el = $('finList');
+  if (!el) return;
+  const list = data.finance || [];
+  el.innerHTML = list.length ? list.map((x, i) => `
+    <div class="item">
+      <div style="flex:1;min-width:0">
+        <b>${esc(x.desc || x.type)}</b>
+        <small>${esc(x.type)} · ${esc(x.date || '')}</small>
+      </div>
+      <span class="pill ${x.type === 'Gelir' ? 'green' : 'red'}">${money(x.amount)}</span>
+      <div class="actions">
+        <button class="btn secondary small" onclick="openEdit('finance',${i})">Düzenle</button>
+        <button class="btn danger small" onclick="deleteItem('finance',${i})">Sil</button>
+      </div>
+    </div>`).join('') : '<div class="empty">Finans kaydı yok.</div>';
+}
+
+/* ---- Family / Notes ---- */
+function renderFamily(el) {
+  el.innerHTML = `
+    <div class="card">
+      <b>Yeni not</b>
+      <div class="form">
+        <div class="field"><label>Başlık</label><input id="noteTitle" placeholder="Örn. Veli toplantısı"></div>
+        <div class="field"><label>Not</label><textarea id="noteText" placeholder="Detaylar…"></textarea></div>
+        <div class="form-actions"><button class="btn" onclick="addNote()">Kaydet</button></div>
+      </div>
+    </div>
+    <div class="section-head"><h3>Aile & okul notları</h3></div>
+    <div class="card" id="noteList"></div>`;
+  renderNoteList();
+}
+function addNote() {
+  const title = $('noteTitle')?.value.trim();
+  if (!title) { toast('Başlık gerekli'); return; }
+  data.notes.unshift({
+    id: uid(), title,
+    text: $('noteText')?.value.trim() || '',
+    date: todayISO()
+  });
+  saveData();
+  renderModule('family');
+  toast('Not kaydedildi');
+}
+function renderNoteList() {
+  const el = $('noteList');
+  if (!el) return;
+  const list = data.notes || [];
+  el.innerHTML = list.length ? list.map((x, i) => `
+    <div class="item">
+      <div style="flex:1;min-width:0">
+        <b>${esc(x.title)}</b>
+        <small>${esc(x.text || '').slice(0, 80)}${(x.text || '').length > 80 ? '…' : ''} · ${esc(x.date || '')}</small>
+      </div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="openEdit('notes',${i})">Düzenle</button>
+        <button class="btn danger small" onclick="deleteItem('notes',${i})">Sil</button>
+      </div>
+    </div>`).join('') : '<div class="empty">Not yok.</div>';
+}
+
+/* ---- Homework ---- */
+function renderHomework(el) {
+  el.innerHTML = `
+    <div class="card">
+      <b>Yeni ödev</b>
+      <div class="form">
+        <div class="field"><label>Ödev başlığı</label><input id="hwTitle" placeholder="Örn. Matematik sayfa 42"></div>
+        <div class="row">
+          <div class="field"><label>Ders</label><input id="hwSubject" placeholder="Matematik"></div>
+          <div class="field"><label>Teslim</label><input type="date" id="hwDue" value="${todayISO()}"></div>
+        </div>
+        <div class="field"><label>Açıklama</label><textarea id="hwDetail" placeholder="Detay…"></textarea></div>
+        <div class="form-actions"><button class="btn" onclick="addHomework()">Ekle</button></div>
+      </div>
+    </div>
+    <div class="section-head"><h3>${esc(settings.childName || 'Çocuk')} – ödevler</h3></div>
+    <div class="card" id="hwList"></div>`;
+  renderHwList();
+}
+function addHomework() {
+  const title = $('hwTitle')?.value.trim();
+  if (!title) { toast('Ödev başlığı gerekli'); return; }
+  data.homework.unshift({
+    id: uid(), title,
+    subject: $('hwSubject')?.value.trim() || '',
+    detail: $('hwDetail')?.value.trim() || '',
+    due: $('hwDue')?.value || '',
+    child: settings.childName || '',
+    done: false
+  });
+  saveData();
+  renderModule('homework');
+  toast('Ödev eklendi');
+}
+function renderHwList() {
+  const el = $('hwList');
+  if (!el) return;
+  const list = data.homework || [];
+  el.innerHTML = list.length ? list.map((x, i) => `
+    <div class="item">
+      <div style="flex:1;min-width:0">
+        <b style="${x.done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(x.title)}</b>
+        <small>${esc(x.subject || '')} · Teslim: ${esc(x.due || '—')}</small>
+      </div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="toggleHw(${i})">${x.done ? 'Geri' : 'Bitti'}</button>
+        <button class="btn secondary small" onclick="openEdit('homework',${i})">Düzenle</button>
+        <button class="btn danger small" onclick="deleteItem('homework',${i})">Sil</button>
+      </div>
+    </div>`).join('') : '<div class="empty">Ödev kaydı yok.</div>';
+}
+function toggleHw(i) {
+  data.homework[i].done = !data.homework[i].done;
+  saveData();
+  renderHwList();
+}
+
+/* ---- Teacher (simple exercises) ---- */
+let currentExercise = null;
+function renderTeacher(el) {
+  el.innerHTML = `
+    <div class="card">
+      <b>Çocuk öğretmeni · ${esc(settings.childName || '')} (${esc(settings.grade || '')})</b>
+      <p class="muted" style="margin:8px 0 14px">Alıştırmalar + yerel ödev çözücü. Cihaz içinde çalışır.</p>
+      <div class="hero-actions" style="margin-bottom:8px">
+        <button class="btn" onclick="startExercise('math')">🔢 Matematik</button>
+        <button class="btn secondary" onclick="startExercise('read')">📖 Okuma</button>
+        <button class="btn secondary" onclick="startExercise('write')">✍️ Yazma</button>
+      </div>
+      <div class="hero-actions">
+        <button class="btn" onclick="showSolverPanel()">🧠 Ödev çözücü</button>
+        <button class="btn secondary" onclick="showPhotoSolver()">📷 Fotoğraflı ödev</button>
+      </div>
+      <div id="exerciseArea"></div>
+    </div>
+    <div class="section-head"><h3>Kayıtlı çözümler</h3><span class="muted">${(data.homeworkSolutions||[]).length} adet</span></div>
+    <div class="card" id="solutionList"></div>`;
+  renderSolutionList();
+}
+
+function showSolverPanel() {
+  const area = $('exerciseArea');
+  if (!area) return;
+  area.innerHTML = `
+    <div class="exercise-card" style="text-align:left">
+      <div class="muted" style="margin-bottom:8px">Yerel ödev çözücü · İlkokul matematik & metin</div>
+      <div class="field"><label>Soruyu yaz (ör. 12 + 8 = ? veya 3 × 4)</label>
+        <textarea id="solverInput" placeholder="Örn: 45 - 18 = ?&#10;veya: 6 × 7&#10;veya kısa metin sorusu"></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="runHomeworkSolver()">Çöz</button>
+        <button class="btn secondary" onclick="speakSolverResult()">🔊 Sesli oku</button>
+      </div>
+      <div id="solverResult" style="margin-top:14px"></div>
+    </div>`;
+}
+
+function runHomeworkSolver() {
+  const raw = ($('solverInput')?.value || '').trim();
+  const out = $('solverResult');
+  if (!out) return;
+  if (!raw) { out.innerHTML = '<span class="muted">Soru yazmalısın.</span>'; return; }
+
+  const result = solveHomeworkLocal(raw);
+  out.innerHTML = result.html;
+  // save
+  data.homeworkSolutions = data.homeworkSolutions || [];
+  data.homeworkSolutions.unshift({
+    id: uid(),
+    question: raw,
+    answer: result.answerText,
+    steps: result.stepsText,
+    date: todayISO()
+  });
+  if (data.homeworkSolutions.length > 30) data.homeworkSolutions.length = 30;
+  saveData();
+  renderSolutionList();
+  if (result.speak) speak(result.speak);
+}
+
+function speakSolverResult() {
+  const el = $('solverResult');
+  if (!el) return;
+  const text = el.innerText || '';
+  if (text) speak(text);
+}
+
+/** Yerel ödev çözücü – ilkokul düzeyinde matematik + basit yönlendirme */
+function solveHomeworkLocal(input) {
+  const s = input.replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  // Pattern: a ±×÷ b (= ?)
+  const math = s.match(/^\s*(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)\s*(?:=\s*\??)?\s*$/);
+  if (math) {
+    const a = parseFloat(math[1]), op = math[2], b = parseFloat(math[3]);
+    let ans, steps = [];
+    if (op === '+') { ans = a + b; steps = [`${a} ile ${b} toplanır.`, `Sonuç: ${ans}`]; }
+    else if (op === '-') { ans = a - b; steps = [`${a} sayısından ${b} çıkarılır.`, `Sonuç: ${ans}`]; }
+    else if (op === '*') { ans = a * b; steps = [`${a} sayısı ${b} defa toplanır (çarpma).`, `Sonuç: ${ans}`]; }
+    else if (op === '/') {
+      if (b === 0) return { html: '<span style="color:var(--red)">Sıfıra bölme olmaz.</span>', answerText: 'Tanımsız', stepsText: '', speak: 'Sıfıra bölme olmaz' };
+      ans = a / b;
+      steps = [`${a} sayısı ${b} parçaya bölünür.`, Number.isInteger(ans) ? `Sonuç: ${ans}` : `Sonuç: ${ans} (yaklaşık ${(Math.round(ans*100)/100)})`];
+    }
+    const html = `
+      <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px">
+        <div class="muted">Adım adım</div>
+        <div style="margin:8px 0;font-size:15px">${steps.map((t,i)=>`<div>${i+1}. ${esc(t)}</div>`).join('')}</div>
+        <div style="font-size:22px;font-weight:800;color:var(--gold);margin-top:8px">Cevap: ${ans}</div>
+      </div>`;
+    return { html, answerText: String(ans), stepsText: steps.join(' '), speak: `Cevap ${ans}` };
+  }
+
+  // Multi-step: 2 + 3 * 4  (basic left-to-right for primary, or * / first)
+  const expr = s.match(/^\s*(-?\d+(?:\.\d+)?(?:\s*[+\-*/]\s*-?\d+(?:\.\d+)?)+\s*)(?:=\s*\??)?\s*$/);
+  if (expr) {
+    try {
+      // Safe eval only numbers and operators
+      const cleaned = expr[1].replace(/\s+/g, '');
+      if (!/^[-+\d.*/]+$/.test(cleaned)) throw 0;
+      // eslint-disable-next-line no-new-func
+      const ans = Function('"use strict"; return (' + cleaned + ')')();
+      const html = `
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px">
+          <div class="muted">İfade</div>
+          <div style="margin:6px 0;font-size:16px">${esc(cleaned)}</div>
+          <div style="font-size:22px;font-weight:800;color:var(--gold)">Cevap: ${ans}</div>
+          <p class="muted" style="margin-top:8px">İşlem önceliği: önce çarpma/bölme, sonra toplama/çıkarma.</p>
+        </div>`;
+      return { html, answerText: String(ans), stepsText: cleaned + ' = ' + ans, speak: `Cevap ${ans}` };
+    } catch {}
+  }
+
+  // Word problems (very simple Turkish patterns)
+  const lower = input.toLowerCase();
+  if (/kaç|toplam|kalan|geriye/.test(lower) && /\d/.test(input)) {
+    const nums = (input.match(/\d+/g) || []).map(Number);
+    if (nums.length >= 2) {
+      let ans, explain;
+      if (/toplam|hepsi|birlikte|kaç tane oldu/.test(lower)) {
+        ans = nums.reduce((a,b)=>a+b,0); explain = 'Sayılar toplanır.';
+      } else if (/kalan|geriye|eksildi|çıktı|verdi/.test(lower)) {
+        ans = nums[0] - nums.slice(1).reduce((a,b)=>a+b,0); explain = 'İlk sayıdan diğerleri çıkarılır.';
+      } else if (/çar|kat/.test(lower)) {
+        ans = nums.reduce((a,b)=>a*b,1); explain = 'Sayılar çarpılır.';
+      } else {
+        ans = nums[0] + nums[1]; explain = 'İki sayı toplanarak tahmin edildi.';
+      }
+      const html = `
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px">
+          <div class="muted">Kelime problemi yorumu</div>
+          <p style="margin:8px 0">${esc(explain)}</p>
+          <div style="font-size:20px;font-weight:800;color:var(--gold)">Tahmini cevap: ${ans}</div>
+          <p class="muted" style="margin-top:8px">Sonucu öğretmeninle de kontrol et.</p>
+        </div>`;
+      return { html, answerText: String(ans), stepsText: explain, speak: `Tahmini cevap ${ans}` };
+    }
+  }
+
+  // Fallback guidance
+  const html = `
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px">
+      <div class="muted">Yönlendirme</div>
+      <p style="margin:8px 0 0;line-height:1.5">Bu soruyu otomatik çözemedim. Şunu dene:</p>
+      <ul style="margin:8px 0 0 18px;line-height:1.6;color:var(--muted)">
+        <li>Matematik için: <code>12 + 5</code> veya <code>8 × 3 = ?</code> yaz</li>
+        <li>Fotoğraflı ödev için “Fotoğraflı ödev” butonunu kullan</li>
+        <li>Adım adım düşün: bilinenleri yaz, ne istendiğini belirle</li>
+      </ul>
+    </div>`;
+  return { html, answerText: '', stepsText: 'Yönlendirme', speak: 'Soruyu daha net yazar mısın? Örneğin on iki artı beş.' };
+}
+
+function showPhotoSolver() {
+  const area = $('exerciseArea');
+  if (!area) return;
+  area.innerHTML = `
+    <div class="exercise-card" style="text-align:left">
+      <div class="muted" style="margin-bottom:8px">Fotoğraflı ödev · Yerel önizleme + çözüm notu</div>
+      <p class="muted" style="margin-bottom:10px">OCR (yazıyı otomatik okuma) bu sürümde yoktur. Fotoğrafı ekle, soruyu elle yaz veya not al; çözüm asistanı yardımcı olur.</p>
+      <input type="file" id="hwPhoto" accept="image/*" capture="environment" onchange="previewPhoto(this)">
+      <div id="photoPreview" style="margin-top:12px"></div>
+      <div class="field" style="margin-top:12px"><label>Fotoğraftaki soruyu yaz (isteğe bağlı)</label>
+        <textarea id="photoQuestion" placeholder="Örn. 24 ÷ 3 = ?"></textarea>
+      </div>
+      <div class="field"><label>Çözüm / ebeveyn notu</label>
+        <textarea id="photoNote" placeholder="Adımlar veya doğru cevap…"></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="savePhotoSolution()">Kaydet</button>
+        <button class="btn secondary" onclick="runPhotoSolver()">Çözücüye gönder</button>
+      </div>
+      <div id="photoSolverOut" style="margin-top:12px"></div>
+    </div>`;
+}
+
+function savePhotoSolution() {
+  const q = ($('photoQuestion')?.value || '').trim() || 'Fotoğraflı ödev';
+  const note = ($('photoNote')?.value || '').trim();
+  data.homeworkSolutions = data.homeworkSolutions || [];
+  data.homeworkSolutions.unshift({
+    id: uid(), question: q, answer: note || '—', steps: note, date: todayISO(), fromPhoto: true
+  });
+  saveData();
+  renderSolutionList();
+  toast('Çözüm kaydedildi');
+}
+
+function runPhotoSolver() {
+  const q = ($('photoQuestion')?.value || '').trim();
+  const out = $('photoSolverOut');
+  if (!out) return;
+  if (!q) { out.innerHTML = '<span class="muted">Önce soruyu yaz (OCR yok).</span>'; return; }
+  const result = solveHomeworkLocal(q);
+  out.innerHTML = result.html;
+  if (result.speak) speak(result.speak);
+  // also fill note
+  if ($('photoNote') && result.answerText) {
+    $('photoNote').value = (result.stepsText ? result.stepsText + '\\n' : '') + 'Cevap: ' + result.answerText;
+  }
+}
+
+function renderSolutionList() {
+  const el = $('solutionList');
+  if (!el) return;
+  const list = data.homeworkSolutions || [];
+  el.innerHTML = list.length ? list.map((x, i) => `
+    <div class="item">
+      <div style="flex:1;min-width:0">
+        <b>${esc(x.question).slice(0,60)}${x.question.length>60?'…':''}</b>
+        <small>Cevap: ${esc(x.answer || '—')} · ${esc(x.date || '')}${x.fromPhoto ? ' · 📷' : ''}</small>
+      </div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="speak('${esc((x.answer||'').replace(/'/g,""))}')">🔊</button>
+        <button class="btn danger small" onclick="deleteSolution(${i})">Sil</button>
+      </div>
+    </div>`).join('') : '<div class="empty">Henüz kayıtlı çözüm yok. Ödev çözücüyü kullan.</div>';
+}
+
+function deleteSolution(i) {
+  if (!confirm('Bu çözümü sil?')) return;
+  (data.homeworkSolutions || []).splice(i, 1);
+  saveData();
+  renderSolutionList();
+  toast('Silindi');
+}
+
+let currentExercise = null;
+function startExercise(type) {
+  const area = $('exerciseArea');
+  if (!area) return;
+  if (type === 'math') {
+    const a = 2 + Math.floor(Math.random() * 8);
+    const b = 1 + Math.floor(Math.random() * 9);
+    const op = Math.random() > 0.4 ? '+' : '−';
+    const answer = op === '+' ? a + b : a - b;
+    currentExercise = { type, answer };
+    const opts = shuffle([answer, answer + 1, answer - 1, answer + 2].filter((v, i, arr) => arr.indexOf(v) === i && v >= 0)).slice(0, 4);
+    area.innerHTML = `
+      <div class="exercise-card">
+        <div class="muted">Matematik</div>
+        <div class="q">${a} ${op} ${b} = ?</div>
+        <div class="exercise-opts">
+          ${opts.map(o => `<button class="btn secondary" onclick="checkExercise(${o})">${o}</button>`).join('')}
+        </div>
+        <div id="exResult" style="margin-top:12px;font-weight:700"></div>
+      </div>`;
+  } else if (type === 'read') {
+    const words = ['elma', 'okul', 'kitap', 'güneş', 'anne', 'baba', 'kedi', 'araba', 'su', 'ev', 'kalem', 'defter'];
+    const w = words[Math.floor(Math.random() * words.length)];
+    currentExercise = { type, answer: w };
+    area.innerHTML = `
+      <div class="exercise-card">
+        <div class="muted">Okuma – sesli oku</div>
+        <div class="q">${w.toUpperCase()}</div>
+        <button class="btn" onclick="speak('${w}');toast('Okudun mu? Aferin!')">🔊 Dinle</button>
+        <button class="btn secondary" style="margin-left:8px" onclick="startExercise('read')">Sonraki</button>
+      </div>`;
+  } else {
+    const letters = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
+    const L = letters[Math.floor(Math.random() * letters.length)];
+    currentExercise = { type, answer: L };
+    area.innerHTML = `
+      <div class="exercise-card">
+        <div class="muted">Yazma – bu harfi yaz</div>
+        <div class="q">${L}</div>
+        <input id="writeAns" placeholder="Harfi yaz…" maxlength="2" style="max-width:120px;margin:0 auto;text-align:center;font-size:20px">
+        <div style="margin-top:12px">
+          <button class="btn" onclick="checkWrite()">Kontrol</button>
+          <button class="btn secondary" onclick="startExercise('write')">Sonraki</button>
+        </div>
+        <div id="exResult" style="margin-top:12px;font-weight:700"></div>
+      </div>`;
+  }
+}
+function checkExercise(val) {
+  const res = $('exResult');
+  if (!currentExercise || !res) return;
+  if (Number(val) === Number(currentExercise.answer)) {
+    res.innerHTML = '<span style="color:var(--green)">✓ Doğru! Aferin 🎉</span>';
+    speak('Doğru! Aferin.');
+  } else {
+    res.innerHTML = '<span style="color:var(--red)">✗ Tekrar dene</span>';
+    speak('Tekrar dene.');
+  }
+}
+function checkWrite() {
+  const v = ($('writeAns')?.value || '').trim().toLocaleUpperCase('tr-TR');
+  const res = $('exResult');
+  if (!currentExercise || !res) return;
+  if (v === currentExercise.answer) {
+    res.innerHTML = '<span style="color:var(--green)">✓ Harika yazdın!</span>';
+    speak('Harika!');
+  } else {
+    res.innerHTML = '<span style="color:var(--red)">✗ Bir daha dene</span>';
+  }
+}
+function previewPhoto(input) {
+  const prev = $('photoPreview');
+  if (!prev || !input.files?.[0]) return;
+  const url = URL.createObjectURL(input.files[0]);
+  prev.innerHTML = `<img src="${url}" alt="Önizleme" style="max-width:100%;border-radius:12px;border:1px solid var(--line)">`;
+}
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ---- Vehicle / Fuel ---- */
+function renderVehicle(el) {
+  const fuels = data.fuel || [];
+  let avg = null;
+  if (fuels.length >= 2) {
+    const sorted = [...fuels].sort((a, b) => Number(a.km) - Number(b.km));
+    const first = sorted[0], last = sorted[sorted.length - 1];
+    const kmDiff = Number(last.km) - Number(first.km);
+    const litreSum = sorted.slice(1).reduce((s, x) => s + Number(x.litre || 0), 0);
+    if (kmDiff > 0 && litreSum > 0) avg = (litreSum / kmDiff * 100).toFixed(1);
+  }
+  el.innerHTML = `
+    <div class="stats" style="margin-bottom:14px">
+      <div class="stat"><label>Kayıt</label><strong>${fuels.length}</strong></div>
+      <div class="stat"><label>Ort. tüketim</label><strong>${avg ? avg + ' L/100km' : '—'}</strong></div>
+      <div class="stat"><label>Araç</label><strong style="font-size:13px">${esc(settings.vehicle || '—')}</strong></div>
+    </div>
+    <div class="card">
+      <b>Yakıt kaydı</b>
+      <div class="form">
+        <div class="row">
+          <div class="field"><label>Litre</label><input type="number" id="fuelLitre" placeholder="0" min="0" step="0.1"></div>
+          <div class="field"><label>Kilometre</label><input type="number" id="fuelKm" placeholder="0" min="0"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Tutar (₺)</label><input type="number" id="fuelCost" placeholder="0" min="0"></div>
+          <div class="field"><label>Tarih</label><input type="date" id="fuelDate" value="${todayISO()}"></div>
+        </div>
+        <div class="field"><label>İstasyon (opsiyonel)</label><input id="fuelStation" placeholder="Örn. Petrol Ofisi"></div>
+        <div class="form-actions"><button class="btn" onclick="addFuel()">Kaydet</button></div>
+      </div>
+    </div>
+    <div class="section-head"><h3>Yakıt geçmişi</h3></div>
+    <div class="card" id="fuelList"></div>`;
+  renderFuelList();
+}
+function addFuel() {
+  const litre = Number($('fuelLitre')?.value);
+  const km = Number($('fuelKm')?.value);
+  if (!litre || !km) { toast('Litre ve km gerekli'); return; }
+  data.fuel.unshift({
+    id: uid(), litre, km,
+    cost: Number($('fuelCost')?.value) || 0,
+    station: $('fuelStation')?.value.trim() || '',
+    date: $('fuelDate')?.value || todayISO()
+  });
+  saveData();
+  renderModule('vehicle');
+  toast('Yakıt kaydı eklendi');
+}
+function renderFuelList() {
+  const el = $('fuelList');
+  if (!el) return;
+  const list = data.fuel || [];
+  el.innerHTML = list.length ? list.map((x, i) => `
+    <div class="item">
+      <div style="flex:1;min-width:0">
+        <b>${esc(x.litre)} L · ${esc(x.km)} km</b>
+        <small>${money(x.cost)} · ${esc(x.station || '')} · ${esc(x.date || '')}</small>
+      </div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="openEdit('fuel',${i})">Düzenle</button>
+        <button class="btn danger small" onclick="deleteItem('fuel',${i})">Sil</button>
+      </div>
+    </div>`).join('') : '<div class="empty">Yakıt kaydı yok.</div>';
+}
+
+/* ---- Company ---- */
+function renderCompany(el) {
+  el.innerHTML = `
+    <div class="card">
+      <b>${esc(settings.companyName || 'Şirket')} – iş notu</b>
+      <div class="form">
+        <div class="field"><label>Başlık</label><input id="coTitle" placeholder="Örn. Müşteri görüşmesi"></div>
+        <div class="field"><label>Not</label><textarea id="coText" placeholder="Detay…"></textarea></div>
+        <div class="form-actions"><button class="btn" onclick="addCompany()">Kaydet</button></div>
+      </div>
+    </div>
+    <div class="section-head"><h3>İş notları</h3></div>
+    <div class="card" id="coList"></div>`;
+  renderCoList();
+}
+function addCompany() {
+  const title = $('coTitle')?.value.trim();
+  if (!title) { toast('Başlık gerekli'); return; }
+  data.company = data.company || [];
+  data.company.unshift({
+    id: uid(), title,
+    text: $('coText')?.value.trim() || '',
+    date: todayISO()
+  });
+  saveData();
+  renderModule('company');
+  toast('İş notu kaydedildi');
+}
+function renderCoList() {
+  const el = $('coList');
+  if (!el) return;
+  const list = data.company || [];
+  el.innerHTML = list.length ? list.map((x, i) => `
+    <div class="item">
+      <div style="flex:1;min-width:0">
+        <b>${esc(x.title)}</b>
+        <small>${esc(x.text || '').slice(0, 70)} · ${esc(x.date || '')}</small>
+      </div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="openEdit('company',${i})">Düzenle</button>
+        <button class="btn danger small" onclick="deleteItem('company',${i})">Sil</button>
+      </div>
+    </div>`).join('') : '<div class="empty">İş notu yok.</div>';
+}
+
+/* ---- Smart home placeholder ---- */
+function ensureSmartHome() {
+  if (!data.smartHome) {
+    data.smartHome = structuredClone(DEFAULT_DATA.smartHome);
+  }
+  const sh = data.smartHome;
+  sh.lights = sh.lights || { salon: false, mutfak: false, yatak: false, cocuk: true };
+  sh.climate = sh.climate || { on: false, temp: 24, mode: 'sogutma' };
+  sh.plugs = sh.plugs || { tv: false, bilgisayar: true, sarj: false };
+  sh.door = sh.door || { locked: true };
+  sh.scenes = sh.scenes || { goodNight: false, movie: false, away: false };
+  return sh;
+}
+
+function saveSmartHome() {
+  saveData();
+}
+
+function renderHomeAuto(el) {
+  const sh = ensureSmartHome();
+  const lightLabels = { salon: 'Salon', mutfak: 'Mutfak', yatak: 'Yatak odası', cocuk: 'Çocuk odası' };
+  const plugLabels = { tv: 'TV prizi', bilgisayar: 'Bilgisayar', sarj: 'Şarj istasyonu' };
+
+  el.innerHTML = `
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <b>Akıllı ev paneli</b>
+          <p class="muted" style="margin-top:4px">Yerel simülasyon · Gerçek cihaz API’si bağlı değil</p>
+        </div>
+        <span class="pill green" id="shStatus">Aktif</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <b>Sahneler</b>
+      <div class="hero-actions" style="margin-top:12px">
+        <button class="btn ${sh.scenes.goodNight ? '' : 'secondary'}" onclick="runScene('goodNight')">🌙 İyi geceler</button>
+        <button class="btn ${sh.scenes.movie ? '' : 'secondary'}" onclick="runScene('movie')">🎬 Film modu</button>
+        <button class="btn ${sh.scenes.away ? '' : 'secondary'}" onclick="runScene('away')">🚪 Evden çıkış</button>
+        <button class="btn secondary" onclick="runScene('reset')">↺ Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="section-head"><h3>💡 Işıklar</h3>
+      <button class="btn secondary small" onclick="toggleAllLights()">Tümünü değiştir</button>
+    </div>
+    <div class="grid" id="lightGrid">
+      ${Object.keys(lightLabels).map(k => `
+        <div class="tile" onclick="toggleLight('${k}')" style="border-color:${sh.lights[k] ? 'var(--gold)' : 'var(--line)'}">
+          <div class="icon">${sh.lights[k] ? '💡' : '🌑'}</div>
+          <div>
+            <b>${lightLabels[k]}</b>
+            <small>${sh.lights[k] ? 'Açık' : 'Kapalı'}</small>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <div class="section-head"><h3>🌡️ Klima</h3></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div>
+          <b>${sh.climate.on ? 'Çalışıyor' : 'Kapalı'}</b>
+          <small class="muted" style="display:block">${sh.climate.mode === 'sogutma' ? 'Soğutma' : sh.climate.mode === 'isitma' ? 'Isıtma' : 'Fan'}</small>
+        </div>
+        <button class="btn ${sh.climate.on ? '' : 'secondary'}" onclick="toggleClimate()">${sh.climate.on ? 'Kapat' : 'Aç'}</button>
+      </div>
+      <div class="field"><label>Sıcaklık: <strong id="tempLabel">${sh.climate.temp}°C</strong></label>
+        <input type="range" id="tempRange" min="16" max="30" value="${sh.climate.temp}"
+          oninput="$('tempLabel').textContent=this.value+'°C'"
+          onchange="setTemp(this.value)">
+      </div>
+      <div class="hero-actions" style="margin-top:10px">
+        <button class="btn small ${sh.climate.mode==='sogutma'?'':'secondary'}" onclick="setClimateMode('sogutma')">❄ Soğutma</button>
+        <button class="btn small ${sh.climate.mode==='isitma'?'':'secondary'}" onclick="setClimateMode('isitma')">🔥 Isıtma</button>
+        <button class="btn small ${sh.climate.mode==='fan'?'':'secondary'}" onclick="setClimateMode('fan')">💨 Fan</button>
+      </div>
+    </div>
+
+    <div class="section-head"><h3>🔌 Akıllı prizler</h3></div>
+    <div class="grid">
+      ${Object.keys(plugLabels).map(k => `
+        <div class="tile" onclick="togglePlug('${k}')" style="border-color:${sh.plugs[k] ? 'var(--green)' : 'var(--line)'}">
+          <div class="icon">${sh.plugs[k] ? '🔌' : '⭕'}</div>
+          <div>
+            <b>${plugLabels[k]}</b>
+            <small>${sh.plugs[k] ? 'Enerji var' : 'Kapalı'}</small>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <div class="section-head"><h3>🚪 Kapı kilidi</h3></div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <b>${sh.door.locked ? 'Kilitli' : 'Açık'}</b>
+        <small class="muted" style="display:block">${sh.door.locked ? 'Güvenli' : 'Dikkat – kilit açık'}</small>
+      </div>
+      <button class="btn ${sh.door.locked ? 'secondary' : 'danger'}" onclick="toggleDoor()">
+        ${sh.door.locked ? 'Kilidi aç' : 'Kilitle'}
+      </button>
+    </div>
+
+    <p class="muted" style="margin-top:16px;line-height:1.5;text-align:center">
+      Bu panel cihaz içinde simüle edilir. Gerçek Philips Hue, Tuya, Home Assistant vb. bağlamak için ilgili API ve ağ izni gerekir.
+    </p>`;
+}
+
+function toggleLight(key) {
+  const sh = ensureSmartHome();
+  sh.lights[key] = !sh.lights[key];
+  sh.scenes = { goodNight: false, movie: false, away: false };
+  saveSmartHome();
+  renderModule('homeauto');
+  toast((sh.lights[key] ? 'Açıldı: ' : 'Kapatıldı: ') + key);
+}
+function toggleAllLights() {
+  const sh = ensureSmartHome();
+  const anyOn = Object.values(sh.lights).some(Boolean);
+  Object.keys(sh.lights).forEach(k => { sh.lights[k] = !anyOn; });
+  saveSmartHome();
+  renderModule('homeauto');
+  toast(anyOn ? 'Tüm ışıklar kapatıldı' : 'Tüm ışıklar açıldı');
+}
+function toggleClimate() {
+  const sh = ensureSmartHome();
+  sh.climate.on = !sh.climate.on;
+  saveSmartHome();
+  renderModule('homeauto');
+  toast(sh.climate.on ? 'Klima açıldı' : 'Klima kapatıldı');
+  if (sh.climate.on) speak(`Klima ${sh.climate.temp} derecede açıldı`);
+}
+function setTemp(v) {
+  const sh = ensureSmartHome();
+  sh.climate.temp = Number(v);
+  saveSmartHome();
+}
+function setClimateMode(mode) {
+  const sh = ensureSmartHome();
+  sh.climate.mode = mode;
+  sh.climate.on = true;
+  saveSmartHome();
+  renderModule('homeauto');
+  toast('Mod: ' + mode);
+}
+function togglePlug(key) {
+  const sh = ensureSmartHome();
+  sh.plugs[key] = !sh.plugs[key];
+  saveSmartHome();
+  renderModule('homeauto');
+  toast((sh.plugs[key] ? 'Açıldı: ' : 'Kapatıldı: ') + key);
+}
+function toggleDoor() {
+  const sh = ensureSmartHome();
+  sh.door.locked = !sh.door.locked;
+  saveSmartHome();
+  renderModule('homeauto');
+  toast(sh.door.locked ? 'Kapı kilitlendi' : 'Kapı kilidi açıldı');
+  speak(sh.door.locked ? 'Kapı kilitlendi' : 'Kapı kilidi açıldı, dikkat et');
+}
+function runScene(name) {
+  const sh = ensureSmartHome();
+  sh.scenes = { goodNight: false, movie: false, away: false };
+  if (name === 'goodNight') {
+    sh.scenes.goodNight = true;
+    Object.keys(sh.lights).forEach(k => { sh.lights[k] = false; });
+    sh.lights.yatak = true; // soft night light optional – keep off for true good night
+    sh.lights.yatak = false;
+    sh.climate.on = false;
+    sh.plugs.tv = false;
+    sh.door.locked = true;
+    toast('İyi geceler sahnesi uygulandı');
+    speak('İyi geceler. Işıklar kapatıldı, kapı kilitlendi.');
+  } else if (name === 'movie') {
+    sh.scenes.movie = true;
+    sh.lights.salon = false;
+    sh.lights.mutfak = false;
+    sh.lights.yatak = false;
+    sh.lights.cocuk = false;
+    sh.plugs.tv = true;
+    sh.climate.on = true;
+    sh.climate.temp = 23;
+    toast('Film modu');
+    speak('Film modu hazır. İyi seyirler.');
+  } else if (name === 'away') {
+    sh.scenes.away = true;
+    Object.keys(sh.lights).forEach(k => { sh.lights[k] = false; });
+    Object.keys(sh.plugs).forEach(k => { sh.plugs[k] = false; });
+    sh.climate.on = false;
+    sh.door.locked = true;
+    toast('Evden çıkış: her şey kapatıldı, kapı kilitli');
+    speak('Evden çıkış modu. Kapı kilitlendi.');
+  } else {
+    // reset
+    data.smartHome = structuredClone(DEFAULT_DATA.smartHome);
+    toast('Akıllı ev sıfırlandı');
+  }
+  saveSmartHome();
+  renderModule('homeauto');
+}
+
+/* ---- Files ---- */
+function renderFiles(el) {
+  el.innerHTML = `
+    <div class="card">
+      <b>Dosya listesi</b>
+      <p class="muted" style="margin:8px 0 12px">Dosya adlarını yerel olarak kaydedersin. Gerçek dosya depolama WebView kısıtlarına bağlıdır.</p>
+      <div class="form">
+        <div class="field"><label>Dosya adı / etiket</label><input id="fileName" placeholder="Örn. fatura-2024.pdf"></div>
+        <div class="form-actions"><button class="btn" onclick="addFile()">Listeye ekle</button></div>
+      </div>
+    </div>
+    <div class="section-head"><h3>Kayıtlı etiketler</h3></div>
+    <div class="card" id="fileList"></div>`;
+  renderFileList();
+}
+function addFile() {
+  const name = $('fileName')?.value.trim();
+  if (!name) { toast('Dosya adı gerekli'); return; }
+  data.files.unshift({ id: uid(), name, date: todayISO() });
+  saveData();
+  renderModule('files');
+  toast('Listeye eklendi');
+}
+function renderFileList() {
+  const el = $('fileList');
+  if (!el) return;
+  const list = data.files || [];
+  el.innerHTML = list.length ? list.map((x, i) => `
+    <div class="item">
+      <div style="flex:1;min-width:0">
+        <b>${esc(typeof x === 'string' ? x : x.name)}</b>
+        <small>${esc(typeof x === 'object' ? (x.date || '') : '')}</small>
+      </div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="openEdit('files',${i})">Düzenle</button>
+        <button class="btn danger small" onclick="deleteItem('files',${i})">Sil</button>
+      </div>
+    </div>`).join('') : '<div class="empty">Dosya etiketi yok.</div>';
+}
+
+/* ---- Settings ---- */
+function renderSettings(el) {
+  let voiceOptions = '<option value="">Varsayılan (Türkçe)</option>';
+  try {
+    if (window.AndroidTTS && AndroidTTS.getTurkishVoices) {
+      const voices = JSON.parse(AndroidTTS.getTurkishVoices() || '[]');
+      voices.forEach(v => {
+        const name = typeof v === 'string' ? v : v.name;
+        const sel = settings.voiceName === name ? 'selected' : '';
+        voiceOptions += `<option value="${esc(name)}" ${sel}>${esc(name)}</option>`;
+      });
+    }
+  } catch {}
+
+  el.innerHTML = `
+    <div class="card">
+      <b>Profil & asistan</b>
+      <div class="form">
+        <div class="field"><label>Senin adın</label><input id="setUserName" value="${esc(settings.userName || '')}"></div>
+        <div class="field"><label>Asistan adı</label><input id="setAssistant" value="${esc(settings.assistantName || 'Kübra')}"></div>
+        <div class="row">
+          <div class="field"><label>Çocuk adı</label><input id="setChild" value="${esc(settings.childName || '')}"></div>
+          <div class="field"><label>Sınıf</label><input id="setGrade" value="${esc(settings.grade || '')}"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Araç</label><input id="setVehicle" value="${esc(settings.vehicle || '')}"></div>
+          <div class="field"><label>Şirket</label><input id="setCompany" value="${esc(settings.companyName || '')}"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>Ses</b>
+      <div class="form">
+        <div class="field"><label>Türkçe ses</label><select id="setVoice">${voiceOptions}</select></div>
+        <div class="field"><label>Konuşma hızı: <span id="rateVal">${Number(settings.rate).toFixed(2)}</span></label>
+          <input type="range" id="setRate" min="0.6" max="1.3" step="0.05" value="${settings.rate || 0.85}"
+            oninput="$('rateVal').textContent=Number(this.value).toFixed(2)">
+        </div>
+        <div class="form-actions">
+          <button class="btn secondary" onclick="testVoice()">Ses testi</button>
+          <button class="btn" onclick="saveSettingsForm()">Kaydet</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>Veri yönetimi</b>
+      <p class="muted" style="margin:8px 0 12px">Tüm kayıtlar yalnızca bu cihazda tutulur.</p>
+      <div class="form-actions" style="flex-wrap:wrap">
+        <button class="btn secondary" onclick="exportData()">Yedek al (JSON)</button>
+        <button class="btn secondary" onclick="$('importFile').click()">Yedek yükle</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(this)">
+        <button class="btn danger" onclick="clearAllData()">Tümünü sıfırla</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>Hakkında</b>
+      <p class="muted" style="margin-top:8px;line-height:1.5">
+        Asistanım v2.0 · Yerel kişisel asistan prototipi.<br>
+        Gerçek bulut AI, OCR ve akıllı ev entegrasyonu bu sürümde yoktur; güvenli sunucu/API gerektirir.
+      </p>
+    </div>`;
+}
+function saveSettingsForm() {
+  settings.userName = $('setUserName')?.value.trim() || '';
+  settings.assistantName = $('setAssistant')?.value.trim() || 'Kübra';
+  settings.childName = $('setChild')?.value.trim() || '';
+  settings.grade = $('setGrade')?.value.trim() || '';
+  settings.vehicle = $('setVehicle')?.value.trim() || '';
+  settings.companyName = $('setCompany')?.value.trim() || '';
+  settings.voiceName = $('setVoice')?.value || '';
+  settings.rate = Number($('setRate')?.value) || 0.85;
+  saveSettings();
+  toast('Ayarlar kaydedildi');
+}
+function testVoice() {
+  speak(`Merhaba, ben ${settings.assistantName || 'Kübra'}. Ses testi başarılı.`);
+}
+function exportData() {
+  const payload = { data, settings, exportedAt: new Date().toISOString(), version: 2 };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `asistanim-yedek-${todayISO()}.json`;
+  a.click();
+  toast('Yedek indirildi');
+}
+function importData(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed.data) data = { ...DEFAULT_DATA, ...parsed.data };
+      if (parsed.settings) settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+      saveData();
+      saveSettings();
+      toast('Yedek yüklendi');
+      renderModule('settings');
+    } catch {
+      toast('Geçersiz yedek dosyası');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+function clearAllData() {
+  if (!confirm('TÜM görev, finans, yakıt, not, ödev ve dosya kayıtları silinecek. Emin misin?')) return;
+  data = structuredClone(DEFAULT_DATA);
+  saveData();
+  toast('Tüm kayıtlar silindi');
+  renderModule('settings');
+}
+
+/* ---------- Edit / Delete helpers ---------- */
+let editContext = null;
+
+function deleteItem(type, index) {
+  if (!confirm('Bu kaydı silmek istiyor musun?')) return;
+  (data[type] || []).splice(index, 1);
+  saveData();
+  // re-render current module
+  const title = $('moduleTitle')?.textContent || '';
+  const map = {
+    tasks: 'calendar', finance: 'finance', notes: 'family',
+    homework: 'homework', fuel: 'vehicle', company: 'company', files: 'files'
+  };
+  if (map[type]) renderModule(map[type]);
+  toast('Kayıt silindi');
+}
+
+function openEdit(type, index) {
+  const item = (data[type] || [])[index];
+  if (!item) return;
+  editContext = { type, index };
+  const body = $('editModalBody');
+  const title = $('editModalTitle');
+  title.textContent = 'Kaydı düzenle';
+
+  if (type === 'tasks') {
+    body.innerHTML = `
+      <div class="form">
+        <div class="field"><label>Görev</label><input id="eTitle" value="${esc(item.title || '')}"></div>
+        <div class="row">
+          <div class="field"><label>Tarih</label><input type="date" id="eDate" value="${esc(item.date || '')}"></div>
+          <div class="field"><label>Saat</label><input type="time" id="eTime" value="${esc(item.time || '')}"></div>
+        </div>
+      </div>`;
+  } else if (type === 'finance') {
+    body.innerHTML = `
+      <div class="form">
+        <div class="field"><label>Tür</label>
+          <select id="eType"><option ${item.type === 'Gelir' ? 'selected' : ''}>Gelir</option>
+          <option ${item.type === 'Gider' ? 'selected' : ''}>Gider</option></select>
+        </div>
+        <div class="field"><label>Tutar</label><input type="number" id="eAmount" value="${esc(item.amount)}"></div>
+        <div class="field"><label>Açıklama</label><input id="eDesc" value="${esc(item.desc || '')}"></div>
+        <div class="field"><label>Tarih</label><input type="date" id="eDate" value="${esc(item.date || '')}"></div>
+      </div>`;
+  } else if (type === 'fuel') {
+    body.innerHTML = `
+      <div class="form">
+        <div class="row">
+          <div class="field"><label>Litre</label><input type="number" id="eLitre" value="${esc(item.litre)}" step="0.1"></div>
+          <div class="field"><label>Km</label><input type="number" id="eKm" value="${esc(item.km)}"></div>
+        </div>
+        <div class="field"><label>Tutar</label><input type="number" id="eCost" value="${esc(item.cost || 0)}"></div>
+        <div class="field"><label>İstasyon</label><input id="eStation" value="${esc(item.station || '')}"></div>
+        <div class="field"><label>Tarih</label><input type="date" id="eDate" value="${esc(item.date || '')}"></div>
+      </div>`;
+  } else if (type === 'notes' || type === 'company') {
+    body.innerHTML = `
+      <div class="form">
+        <div class="field"><label>Başlık</label><input id="eTitle" value="${esc(item.title || '')}"></div>
+        <div class="field"><label>Not</label><textarea id="eText">${esc(item.text || '')}</textarea></div>
+      </div>`;
+  } else if (type === 'homework') {
+    body.innerHTML = `
+      <div class="form">
+        <div class="field"><label>Ödev</label><input id="eTitle" value="${esc(item.title || '')}"></div>
+        <div class="field"><label>Ders</label><input id="eSubject" value="${esc(item.subject || '')}"></div>
+        <div class="field"><label>Teslim</label><input type="date" id="eDue" value="${esc(item.due || '')}"></div>
+        <div class="field"><label>Detay</label><textarea id="eDetail">${esc(item.detail || '')}</textarea></div>
+      </div>`;
+  } else if (type === 'files') {
+    const name = typeof item === 'string' ? item : (item.name || '');
+    body.innerHTML = `
+      <div class="form">
+        <div class="field"><label>Dosya adı</label><input id="eName" value="${esc(name)}"></div>
+      </div>`;
+  } else {
+    body.innerHTML = '<p class="muted">Bu kayıt türü düzenlenemez.</p>';
+  }
+  $('editModal').classList.add('open');
+}
+
+function closeModal() {
+  $('editModal').classList.remove('open');
+  editContext = null;
+}
+
+function saveModalEdit() {
+  if (!editContext) return;
+  const { type, index } = editContext;
+  const item = data[type][index];
+  if (!item && type !== 'files') return;
+
+  if (type === 'tasks') {
+    item.title = $('eTitle')?.value.trim() || item.title;
+    item.date = $('eDate')?.value || item.date;
+    item.time = $('eTime')?.value || item.time;
+  } else if (type === 'finance') {
+    item.type = $('eType')?.value || item.type;
+    item.amount = Number($('eAmount')?.value) || item.amount;
+    item.desc = $('eDesc')?.value.trim() ?? item.desc;
+    item.date = $('eDate')?.value || item.date;
+  } else if (type === 'fuel') {
+    item.litre = Number($('eLitre')?.value) || item.litre;
+    item.km = Number($('eKm')?.value) || item.km;
+    item.cost = Number($('eCost')?.value) || item.cost;
+    item.station = $('eStation')?.value.trim() ?? item.station;
+    item.date = $('eDate')?.value || item.date;
+  } else if (type === 'notes' || type === 'company') {
+    item.title = $('eTitle')?.value.trim() || item.title;
+    item.text = $('eText')?.value.trim() ?? item.text;
+  } else if (type === 'homework') {
+    item.title = $('eTitle')?.value.trim() || item.title;
+    item.subject = $('eSubject')?.value.trim() ?? item.subject;
+    item.due = $('eDue')?.value || item.due;
+    item.detail = $('eDetail')?.value.trim() ?? item.detail;
+  } else if (type === 'files') {
+    const name = $('eName')?.value.trim();
+    if (name) {
+      if (typeof data.files[index] === 'string') data.files[index] = name;
+      else data.files[index].name = name;
+    }
+  }
+  saveData();
+  closeModal();
+  const map = {
+    tasks: 'calendar', finance: 'finance', notes: 'family',
+    homework: 'homework', fuel: 'vehicle', company: 'company', files: 'files'
+  };
+  if (map[type]) renderModule(map[type]);
+  toast('Kayıt güncellendi');
+}
+
+/* ---------- Android back ---------- */
+window.__onAndroidBack = function () {
+  if ($('editModal').classList.contains('open')) {
+    closeModal();
+    return;
+  }
+  if ($('module').classList.contains('active')) {
+    goHome();
+  }
+};
+
+/* ---------- Init ---------- */
+$('today').textContent = new Date().toLocaleDateString('tr-TR', {
+  weekday: 'long', day: 'numeric', month: 'long'
+});
+applyBranding();
+renderModuleGrid();
+refreshHome();
+</script>
+</body>
+</html>
