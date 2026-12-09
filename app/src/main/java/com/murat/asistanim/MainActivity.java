@@ -3,14 +3,18 @@ package com.murat.asistanim;
 import android.Manifest;
 import android.app.Activity;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
+import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -22,10 +26,6 @@ import org.json.JSONObject;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Asistanım v2 – Premium WebView host.
- * Secure bridge for Turkish TTS + device info.
- */
 public class MainActivity extends Activity {
 
     private static final int REQ_AUDIO = 1001;
@@ -40,7 +40,12 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            WebView.setWebContentsDebuggingEnabled(true);
+        }
+
         webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#0B1220"));
         configureWebView(webView);
         setContentView(webView);
 
@@ -57,54 +62,103 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            s.setSafeBrowsingEnabled(true);
+            s.setSafeBrowsingEnabled(false);
         }
 
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request != null && request.isForMainFrame()) {
+                    String msg = "Sayfa yuklenemedi";
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && error != null) {
+                        msg = String.valueOf(error.getDescription());
+                    }
+                    view.loadData(
+                        "<html><body style='background:#0b1220;color:#fff;font-family:sans-serif;padding:24px'>"
+                        + "<h2>Asistanim</h2><p>" + msg + "</p>"
+                        + "<p>index.html assets klasorunde mi?</p></body></html>",
+                        "text/html", "UTF-8");
+                }
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                if (failingUrl != null && failingUrl.contains("index.html")) {
+                    view.loadData(
+                        "<html><body style='background:#0b1220;color:#fff;font-family:sans-serif;padding:24px'>"
+                        + "<h2>Asistanim</h2><p>" + description + "</p></body></html>",
+                        "text/html", "UTF-8");
+                }
+            }
+        });
+
         web.setWebChromeClient(new WebChromeClient() {
             @Override
+            public boolean onConsoleMessage(ConsoleMessage consoleMessage) {
+                return true;
+            }
+
+            @Override
             public void onPermissionRequest(final PermissionRequest request) {
-                runOnUiThread(() -> {
-                    if (request != null && request.getResources() != null) {
-                        for (String r : request.getResources()) {
-                            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) {
-                                ensureAudioPermission();
-                                request.grant(request.getResources());
-                                return;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (request != null && request.getResources() != null) {
+                            for (String r : request.getResources()) {
+                                if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) {
+                                    ensureAudioPermission();
+                                    request.grant(request.getResources());
+                                    return;
+                                }
                             }
                         }
+                        if (request != null) request.deny();
                     }
-                    if (request != null) request.deny();
                 });
             }
         });
 
         web.addJavascriptInterface(new AsistanBridge(), "AndroidTTS");
-        web.setBackgroundColor(0xFF0B1220);
     }
 
     private void initTts() {
-        tts = new TextToSpeech(this, status -> {
-            ttsReady = (status == TextToSpeech.SUCCESS);
-            if (ttsReady) {
-                int result = tts.setLanguage(new Locale("tr", "TR"));
-                if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    tts.setLanguage(Locale.getDefault());
-                }
-                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                    @Override public void onStart(String utteranceId) {}
-                    @Override public void onDone(String utteranceId) {
-                        runOnUiThread(() -> evaluateJs("window.__onTtsDone && window.__onTtsDone()"));
+        tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+            @Override
+            public void onInit(int status) {
+                ttsReady = (status == TextToSpeech.SUCCESS);
+                if (ttsReady) {
+                    int result = tts.setLanguage(new Locale("tr", "TR"));
+                    if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        tts.setLanguage(Locale.getDefault());
                     }
-                    @Override public void onError(String utteranceId) {
-                        runOnUiThread(() -> evaluateJs("window.__onTtsError && window.__onTtsError()"));
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override public void onStart(String utteranceId) {}
+                        @Override public void onDone(String utteranceId) {
+                            runOnUiThread(new Runnable() {
+                                @Override public void run() {
+                                    evaluateJs("window.__onTtsDone && window.__onTtsDone()");
+                                }
+                            });
+                        }
+                        @Override public void onError(String utteranceId) {
+                            runOnUiThread(new Runnable() {
+                                @Override public void run() {
+                                    evaluateJs("window.__onTtsError && window.__onTtsError()");
+                                }
+                            });
+                        }
+                    });
+                    if (pendingSpeakText != null) {
+                        speakInternal(pendingSpeakText, pendingVoiceName, pendingRate);
+                        pendingSpeakText = null;
                     }
-                });
-                if (pendingSpeakText != null) {
-                    speakInternal(pendingSpeakText, pendingVoiceName, pendingRate);
-                    pendingSpeakText = null;
                 }
             }
         });
@@ -140,7 +194,7 @@ public class MainActivity extends Activity {
                                 && "tr".equalsIgnoreCase(v.getLocale().getLanguage())) {
                             String n = v.getName().toLowerCase(Locale.ROOT);
                             if (n.contains("female") || n.contains("woman")
-                                    || n.contains("kadın") || n.contains("kadin")
+                                    || n.contains("kadin") || n.contains("kadın")
                                     || n.contains("f ")) {
                                 tts.setVoice(v);
                                 break;
@@ -158,12 +212,15 @@ public class MainActivity extends Activity {
 
     private void evaluateJs(String script) {
         if (webView != null) {
-            webView.evaluateJavascript(script, null);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                webView.evaluateJavascript(script, null);
+            } else {
+                webView.loadUrl("javascript:" + script);
+            }
         }
     }
 
     private class AsistanBridge {
-
         @JavascriptInterface
         public String getTurkishVoices() {
             JSONArray arr = new JSONArray();
@@ -189,21 +246,30 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void speak(String text, String voiceName, float rate) {
-            runOnUiThread(() -> {
-                if (!ttsReady) {
-                    pendingSpeakText = text;
-                    pendingVoiceName = voiceName;
-                    pendingRate = rate;
-                    return;
+            final String t = text;
+            final String vn = voiceName;
+            final float r = rate;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (!ttsReady) {
+                        pendingSpeakText = t;
+                        pendingVoiceName = vn;
+                        pendingRate = r;
+                        return;
+                    }
+                    speakInternal(t, vn, r);
                 }
-                speakInternal(text, voiceName, rate);
             });
         }
 
         @JavascriptInterface
         public void stop() {
-            runOnUiThread(() -> {
-                if (tts != null) tts.stop();
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (tts != null) tts.stop();
+                }
             });
         }
 
@@ -228,18 +294,22 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void showToast(String message) {
-            runOnUiThread(() ->
-                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show());
+            final String m = message;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Toast.makeText(MainActivity.this, m, Toast.LENGTH_SHORT).show();
+                }
+            });
         }
     }
 
     @Override
     public void onBackPressed() {
         evaluateJs("window.__onAndroidBack && window.__onAndroidBack()");
-        // JS will call goHome() if needed; we still allow system back as fallback after short delay
-        // For simplicity keep super behaviour but prefer JS first
-        if (webView != null) {
-            // Let JS decide – if it doesn't prevent, fall through
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+            return;
         }
         super.onBackPressed();
     }
